@@ -1,0 +1,19 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# --- Ambiente / segredos ---
+.env
+
+# --- Dados sensíveis: NUNCA commitar ---
+# PDFs reais, textos extraídos, embeddings persistidos, relatórios pessoais.
+data/private/
+# Volume local de persistência do Qdrant (vetores derivados dos autos).
+data/qdrant_storage/
+
+# --- Artefatos intermediários ---
+*.log

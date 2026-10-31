@@ -1,0 +1,12 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    container_name: rag-lab-qdrant
+    # Portas vinculadas a 127.0.0.1: acessível SOMENTE nesta máquina.
+    ports:
+      - "127.0.0.1:6333:6333"   # HTTP + dashboard
+      - "127.0.0.1:6334:6334"   # gRPC
+    volumes:
+      # Persistência local (ignorada pelo Git).
+      - ./data/qdrant_storage:/qdrant/storage
+    restart: unless-stopped
