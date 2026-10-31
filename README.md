@@ -77,18 +77,18 @@ Metadados mínimos dos chunks: `document_id`, `page_number`, `chunk_id`, `text`.
 ### Checklist por sessão
 
 #### 01 — Fundação
-- [ ] Criar projeto Python, ambiente e dependências
-- [ ] Subir Qdrant com Docker Compose, vinculando a porta ao `127.0.0.1`
-- [ ] Criar `GET /health`
-- [ ] Validar API e dashboard; registrar os comandos no README
+- [x] Criar projeto Python, ambiente e dependências
+- [x] Subir Qdrant com Docker Compose, vinculando a porta ao `127.0.0.1`
+- [x] Criar `GET /health`
+- [x] Validar API e dashboard; registrar os comandos no README
 
 **Experimento:** parar o Qdrant e observar como a API trata indisponibilidade.
 
 #### 02 — Leitura dos autos
-- [ ] Ler PDF com PyMuPDF
-- [ ] Extrair texto preservando `page_number`
-- [ ] Sinalizar páginas sem texto (possível OCR)
-- [ ] Salvar resultado intermediário local em JSON
+- [x] Ler PDF com PyMuPDF
+- [x] Extrair texto preservando `page_number`
+- [x] Sinalizar páginas sem texto (possível OCR)
+- [x] Salvar resultado intermediário local em JSON
 
 **Experimento:** comparar uma página digital e uma página escaneada.
 
