@@ -17,3 +17,6 @@ data/qdrant_storage/
 
 # --- Artefatos intermediários ---
 *.log
+
+# --- macOS ---
+.DS_Store
