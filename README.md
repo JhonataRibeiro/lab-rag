@@ -293,14 +293,15 @@ O projeto estará concluído quando o aluno conseguir:
 ### Pré-requisitos
 - Docker + Docker Compose
 - Python 3.12
+- [uv](https://docs.astral.sh/uv/) (gerenciador de dependências)
 
 ### 1. Preparar ambiente Python
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[test]"
-cp .env.example .env   # ajuste se necessário
+uv sync --extra test   # cria o .venv e instala deps (app + testes) a partir do uv.lock
+cp .env.example .env    # ajuste se necessário
 ```
+> Os comandos abaixo usam `uv run <cmd>`, que executa dentro do ambiente do
+> projeto sem precisar ativar o venv manualmente.
 
 ### 2. Subir o Qdrant (dependência)
 ```bash
@@ -314,7 +315,7 @@ docker compose up -d
 
 ### 3. Subir a API (o "start" do app)
 ```bash
-uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
 ### 4. Validar o /health
@@ -325,7 +326,7 @@ curl -i http://127.0.0.1:8000/health
 
 ### 5. Rodar os testes (não exige Docker no ar)
 ```bash
-pytest
+uv run pytest
 ```
 
 ### Encerrar
@@ -342,8 +343,32 @@ docker compose start qdrant
 curl -i http://127.0.0.1:8000/health   # -> volta a 200 {"status":"ok",...}
 ```
 
+## Como executar — Sessão 02 (Leitura dos autos)
+
+Extrai o texto de um PDF **por página**, mede sinais objetivos (`char_count`,
+`image_count`) e classifica cada página em `text` / `needs_ocr` / `mixed` / `empty`.
+Ver `docs/specs/002-pdf-extraction/spec.md`.
+
+### Rodar sobre um PDF (seu, em data/private/)
+```bash
+# coloque o PDF em data/private/ (pasta ignorada pelo Git)
+uv run python -m app.ingestion.pdf_reader data/private/processo.pdf
+# opcional: definir um document_id
+uv run python -m app.ingestion.pdf_reader data/private/processo.pdf meu-processo
+```
+Imprime o resumo por status e grava `data/private/<document_id>.json`.
+
+### Testes (usam PDF fictício gerado em tempo de teste)
+```bash
+uv run pytest -q tests/test_pdf_reader.py
+```
+
+### Experimento da sessão — digital vs. escaneada vs. mista
+Rode sobre um PDF real que misture páginas digitadas e escaneadas e inspecione o
+`summary`; confira quais páginas vieram `mixed` (texto + imagem → candidatas a OCR).
+
 ## Próximas sessões
 
 Cada sessão tem sua SPEC em `docs/specs/NNN-*/spec.md`, aprovada **antes** de
-qualquer implementação (SDD). A próxima é a **Sessão 02 — Leitura dos autos**
-(extração de PDF por página com PyMuPDF).
+qualquer implementação (SDD). A próxima é a **Sessão 03 — Chunking**
+(segmentação com overlap, preservando documento e página).

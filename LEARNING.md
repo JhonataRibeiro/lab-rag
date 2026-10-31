@@ -41,8 +41,6 @@ o que experimentei e as dúvidas que ficaram.
 Todos atendidos (CA1–CA6). Ver `docs/specs/001-foundation/spec.md`.
 
 ### Dúvidas / pontos em aberto
-- Alinhar o gerenciador de dependências: README documenta `pip`, mas há um
-  `uv.lock` no repo. Decidir entre `pip` e `uv`.
 - Aviso `StarletteDeprecationWarning` (httpx/TestClient) nos testes — inofensivo
   por ora; revisitar se evoluir.
 
@@ -50,7 +48,51 @@ Todos atendidos (CA1–CA6). Ver `docs/specs/001-foundation/spec.md`.
 - **Manter a porta 6334 (gRPC) exposta** no Compose, mesmo sem uso agora —
   deixa o caminho pronto para o cliente gRPC do Qdrant (útil em ingestão em lote
   nas próximas sessões). Acesso binário; não abrir no navegador.
+- **Gerenciador de dependências: `uv`** (há `uv.lock` no repo). Comandos do lab
+  usam `uv sync --extra test` e `uv run <cmd>`.
 
 ---
 
-<!-- Próxima: Sessão 02 — Leitura dos autos (extração de PDF por página com PyMuPDF). -->
+## Sessão 02 — Leitura dos autos (2026-10-31)
+
+**Conceito:** extrair o texto de um PDF judicial **página por página** com
+PyMuPDF, preservando `page_number` e sinalizando páginas que podem precisar de OCR.
+
+### O que aprendi
+- **Extração ≠ OCR:** `page.get_text()` lê a **camada de texto já codificada** no
+  PDF (o que dá para selecionar/copiar). Não "lê" imagens. Uma página escaneada é
+  pixels, não caracteres → retorna texto vazio.
+- **A página é o eixo do pipeline:** preservar `page_number` (1-based) desde a
+  extração é o que torna as citações do RAG verificáveis lá na frente.
+- **Instrumentar em vez de adivinhar:** em vez de um limite mínimo de caracteres
+  (arbitrário e falho), medimos sinais objetivos — `char_count` e `image_count` —
+  e derivamos o status.
+- **4 status** (de dois booleanos: tem_texto = char_count>0, tem_imagem = image_count>0):
+  - `text` (texto, sem imagem) · `needs_ocr` (imagem, sem texto) ·
+    `mixed` (texto + imagem → candidata a OCR) · `empty` (nada).
+- **`mixed` é alerta, não veredito:** sem rodar OCR não dá para afirmar se a
+  imagem carrega conteúdo relevante ou é só logo/carimbo. Surgiu de uma objeção
+  real: página com texto digital + anexo escaneado passaria batida num modelo binário.
+- **`get_text()` tem vários modos** (`plain`, `blocks`, `words`, `dict`) — usamos
+  `plain`; os outros preservam estrutura/coordenadas e vão importar no chunking.
+- **PyMuPDF: usar `import pymupdf`**, não `import fitz` (deprecado).
+
+### Experimentos realizados
+1. **Rodar sobre PDF real:** CLI gerou o JSON em `data/private/`; `summary` e as
+   páginas por status conferem com os autos. ✅
+2. (Proposto) Área de imagem como sinal extra para distinguir logo de documento
+   escaneado — avaliado como trade-off, não incorporado à lógica.
+
+### Critérios de aceite
+Atendidos (CA1–CA8). Ver `docs/specs/002-pdf-extraction/spec.md`.
+Validação por `pytest`: 7 testes (PDF fictício cobrindo os 4 status) — todos passam.
+
+### Dúvidas / pontos em aberto
+- Formatação "suja" do texto extraído (quebras de linha, ordem de colunas) vai
+  afetar o chunking da Sessão 03 — decidir se cortar por caractere ou respeitar blocos.
+- `pymupdf4llm` apareceu no ambiente via `uv sync` sem ter sido declarado por nós
+  no `pyproject.toml` — investigar a origem e se deve permanecer.
+
+---
+
+<!-- Próxima: Sessão 03 — Chunking (segmentação com overlap, preservando documento e página). -->
