@@ -1,6 +1,6 @@
 # ADR 0001 — Qdrant local via Docker Compose como armazenamento vetorial
 
-> Status: **PROPOSTA — aguardando aprovação** · Sessão: 01 — Fundação
+> Status: **ACEITA** (2026-10-31) · Sessão: 01 — Fundação
 
 ## Contexto
 

@@ -285,6 +285,65 @@ O projeto estará concluído quando o aluno conseguir:
 - [ ] Explicar o fluxo completo: PDF → chunks → embeddings → Qdrant → retrieval → prompt → LLM.
 - [ ] Reproduzir e comparar experimentos de chunking e `top_k`.
 
-## Próximo passo
+## Como executar — Sessão 01 (Fundação)
 
-**Sessão 01 — Fundação:** criar a SPEC `docs/specs/001-foundation/spec.md`, aprová-la e só então iniciar a implementação de FastAPI + Qdrant com Docker Compose.
+> Decisão do lab: **só o Qdrant sobe no Docker**; a **API FastAPI roda no host**
+> (logs diretos e `--reload` para edição rápida). Ver `docs/specs/001-foundation/spec.md`.
+
+### Pré-requisitos
+- Docker + Docker Compose
+- Python 3.12
+
+### 1. Preparar ambiente Python
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[test]"
+cp .env.example .env   # ajuste se necessário
+```
+
+### 2. Subir o Qdrant (dependência)
+```bash
+docker compose up -d
+```
+- Dashboard: http://127.0.0.1:6333/dashboard
+- API REST do Qdrant: http://127.0.0.1:6333/
+- Checagem rápida: `curl http://127.0.0.1:6333/healthz`
+
+> A porta **6334** é gRPC (binário) — não abre no navegador. Use a **6333**.
+
+### 3. Subir a API (o "start" do app)
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+### 4. Validar o /health
+```bash
+# Qdrant no ar -> 200 {"status":"ok","dependencies":{"qdrant":"ok"}}
+curl -i http://127.0.0.1:8000/health
+```
+
+### 5. Rodar os testes (não exige Docker no ar)
+```bash
+pytest
+```
+
+### Encerrar
+```bash
+docker compose down            # para o Qdrant (mantém o volume)
+# Ctrl+C no terminal do uvicorn para parar a API
+```
+
+### Experimento da sessão — falha de dependência
+```bash
+docker compose stop qdrant
+curl -i http://127.0.0.1:8000/health   # -> 503 {"status":"degraded",...}
+docker compose start qdrant
+curl -i http://127.0.0.1:8000/health   # -> volta a 200 {"status":"ok",...}
+```
+
+## Próximas sessões
+
+Cada sessão tem sua SPEC em `docs/specs/NNN-*/spec.md`, aprovada **antes** de
+qualquer implementação (SDD). A próxima é a **Sessão 02 — Leitura dos autos**
+(extração de PDF por página com PyMuPDF).

@@ -1,6 +1,6 @@
 # SPEC 01 — Fundação
 
-> Status: **PROPOSTA — aguardando aprovação**
+> Status: **APROVADA** (2026-10-31) · `/health` degradado = HTTP 503
 > Sessão: 01 — Fundação · Conceito: Docker, FastAPI e Qdrant
 
 ## Objetivo

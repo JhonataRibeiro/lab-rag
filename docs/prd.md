@@ -1,6 +1,6 @@
 # PRD — RAG Lab (Processo Judicial)
 
-> Status: **PROPOSTA — aguardando aprovação**
+> Status: **ACEITO** (2026-10-31)
 > Documento de produto do laboratório. Deriva do `README.md`; em caso de
 > conflito, o README é a fonte de verdade até este PRD ser aprovado.
 
