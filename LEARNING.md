@@ -43,9 +43,13 @@ Todos atendidos (CA1–CA6). Ver `docs/specs/001-foundation/spec.md`.
 ### Dúvidas / pontos em aberto
 - Alinhar o gerenciador de dependências: README documenta `pip`, mas há um
   `uv.lock` no repo. Decidir entre `pip` e `uv`.
-- Avaliar remover a exposição da porta 6334 (gRPC), não usada no lab.
 - Aviso `StarletteDeprecationWarning` (httpx/TestClient) nos testes — inofensivo
   por ora; revisitar se evoluir.
+
+### Decisões
+- **Manter a porta 6334 (gRPC) exposta** no Compose, mesmo sem uso agora —
+  deixa o caminho pronto para o cliente gRPC do Qdrant (útil em ingestão em lote
+  nas próximas sessões). Acesso binário; não abrir no navegador.
 
 ---
 
