@@ -93,10 +93,10 @@ Metadados mínimos dos chunks: `document_id`, `page_number`, `chunk_id`, `text`.
 **Experimento:** comparar uma página digital e uma página escaneada.
 
 #### 03 — Chunking
-- [ ] Criar chunker configurável (`chunk_size`, `overlap`)
-- [ ] Preservar origem e página, inclusive em trechos longos
-- [ ] Gerar IDs estáveis
-- [ ] Testar a integridade do texto e os limites dos chunks
+- [x] Criar chunker configurável (`chunk_size`, `overlap`)
+- [x] Preservar origem e página, inclusive em trechos longos
+- [x] Gerar IDs estáveis
+- [x] Testar a integridade do texto e os limites dos chunks
 
 **Experimento:** comparar chunks de 300, 500 e 800 caracteres.
 

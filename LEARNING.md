@@ -95,4 +95,50 @@ Validação por `pytest`: 7 testes (PDF fictício cobrindo os 4 status) — todo
 
 ---
 
-<!-- Próxima: Sessão 03 — Chunking (segmentação com overlap, preservando documento e página). -->
+## Sessão 03 — Chunking (2026-10-31)
+
+**Conceito:** quebrar o texto por página em **chunks** menores (unidade que será
+indexada e recuperada), com `chunk_size` e `overlap` configuráveis.
+
+### O que aprendi
+- **Por que chunkar:** uma página inteira vira um vetor "borrado" — o trecho
+  relevante se dilui no meio do resto. Chunks menores = recuperação mais precisa.
+- **`overlap` costura os pedaços:** sem sobreposição, uma frase cortada no limite
+  do chunk some da busca. O overlap repete alguns caracteres entre vizinhos.
+- **Chunk não cruza página (regra inegociável):** o chunking é feito por página,
+  então todo chunk tem um `page_number` único e o `text` é substring daquela
+  página. É isso que mantém a citação "está na página X" verificável.
+  Trade-off: um parágrafo que atravessa a quebra de página não é costurado.
+- **IDs determinísticos** (`<doc>-p<página>-c<índice>`): mesma entrada → mesmos
+  IDs; base para a reindexação idempotente da Sessão 05.
+- **Corte "duro" por caractere** no MVP (pode partir palavras). Alternativa (snap
+  em fronteira de palavra) ficou registrada no README com **como medir**
+  (taxa de quebra de palavra + Recall@K).
+- **Qualidade de chunk só se mede no retrieval:** chunk é meio, não fim. "300 vs
+  500 vs 800" só tem resposta objetiva quando há busca (Sessões 06/07) e métrica
+  (Recall@K, Sessão 10). Por isso avançamos sem um teste de "qualidade" aqui — o
+  que dava para garantir agora (limites, integridade, rastreabilidade, IDs) está
+  coberto por testes automatizados.
+
+### Processo (SDD)
+- Introduzimos a camada **PLANO** (`plan.md`): design curto + tarefas mapeadas a
+  critérios de aceite e testes, aprovada entre a SPEC e o código. A SPEC volta a
+  ser "requisitos + aceite"; o plano carrega o "como".
+
+### Experimentos
+- Propostos (a fazer no retrieval): tamanho do chunk (300/500/800) e efeito do
+  overlap (0/50/100). Adiados por dependerem de busca para serem medidos.
+
+### Critérios de aceite
+Atendidos (CA1–CA8). Validação por `pytest`: 9 testes do chunker — todos passam
+(suíte total: 16).
+
+### Dúvidas / pontos em aberto
+- Tipagem frouxa: `dict` genérico em vez de um `TypedDict` para a estrutura da
+  Sessão 02; e não há checador de tipos (mypy/pyright) rodando.
+- Saída de nome fixo (`<doc>.chunks.json`) sobrescreve a cada rodada — se for
+  comparar tamanhos lado a lado, falta uma opção `--out`.
+
+---
+
+<!-- Próxima: Sessão 04 — Embeddings (texto → vetor com modelo multilíngue local). -->
