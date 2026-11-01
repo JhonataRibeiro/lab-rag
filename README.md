@@ -100,6 +100,15 @@ Metadados mínimos dos chunks: `document_id`, `page_number`, `chunk_id`, `text`.
 
 **Experimento:** comparar chunks de 300, 500 e 800 caracteres.
 
+> **A revisitar — corte duro vs. snap em fronteira de palavra.** O MVP corta "duro"
+> por caractere (pode partir palavras). Experimentar depois um corte que ajusta
+> para o espaço/sentença mais próximo e **medir** a diferença com:
+> - **Taxa de quebra de palavra** = (chunks cujo início ou fim cai no meio de uma
+>   palavra) ÷ (total de chunks). Esperado: alto no corte duro, ≈0 no snap.
+> - **Recall@K** (a partir da Sessão 10): mesma `chunk_size`/`overlap`, comparar
+>   corte duro vs. snap no dataset de avaliação.
+> - Efeito colateral do snap: variância no tamanho dos chunks (deixa de ser exato).
+
 #### 04 — Embeddings
 - [ ] Selecionar e registrar modelo multilíngue
 - [ ] Gerar vetores localmente
@@ -367,8 +376,31 @@ uv run pytest -q tests/test_pdf_reader.py
 Rode sobre um PDF real que misture páginas digitadas e escaneadas e inspecione o
 `summary`; confira quais páginas vieram `mixed` (texto + imagem → candidatas a OCR).
 
+## Como executar — Sessão 03 (Chunking)
+
+Transforma a saída da Sessão 02 em **chunks** (pedaços com `chunk_size`/`overlap`
+configuráveis), cada um rastreável até documento e página, com `chunk_id`
+determinístico. Ver `docs/specs/003-chunking/spec.md` e `plan.md`.
+
+### Rodar sobre o JSON da Sessão 02
+```bash
+uv run python -m app.ingestion.chunker data/private/processo.json --chunk-size 500 --overlap 50
+```
+Imprime o resumo e grava `data/private/<document_id>.chunks.json`.
+
+### Testes (texto fictício em memória)
+```bash
+uv run pytest -q tests/test_chunker.py
+```
+
+### Experimento da sessão — tamanho do chunk
+Gere com `--chunk-size` 300, 500 e 800 (overlap fixo) e compare o nº de chunks e
+como as frases ficam cortadas. (Ver também o lembrete "corte duro vs. snap" no
+checklist da Sessão 03.)
+
 ## Próximas sessões
 
-Cada sessão tem sua SPEC em `docs/specs/NNN-*/spec.md`, aprovada **antes** de
-qualquer implementação (SDD). A próxima é a **Sessão 03 — Chunking**
-(segmentação com overlap, preservando documento e página).
+Cada sessão tem sua SPEC em `docs/specs/NNN-*/spec.md` (o *quê* + aceite) e um
+`plan.md` (o *como* + tarefas), ambos aprovados **antes** de qualquer
+implementação (SDD). A próxima é a **Sessão 04 — Embeddings** (texto → vetor,
+com modelo multilíngue local).
