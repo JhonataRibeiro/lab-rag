@@ -110,10 +110,16 @@ Metadados mínimos dos chunks: `document_id`, `page_number`, `chunk_id`, `text`.
 > - Efeito colateral do snap: variância no tamanho dos chunks (deixa de ser exato).
 
 #### 04 — Embeddings
-- [ ] Selecionar e registrar modelo multilíngue
-- [ ] Gerar vetores localmente
-- [ ] Conferir dimensões e normalização conforme o modelo
-- [ ] Explorar similaridade entre perguntas e trechos
+- [x] Selecionar e registrar modelo multilíngue
+- [x] Gerar vetores localmente
+- [x] Conferir dimensões e normalização conforme o modelo
+- [x] Explorar similaridade entre perguntas e trechos
+
+> **Achado da sessão — o modelo NÃO vem normalizado.** O ADR 0002 assumia
+> `‖v‖ ≈ 1`, mas no FastEmbed este MiniLM faz mean-pooling sem normalização
+> (`‖v‖ ~ 3–5`). Resolvido normalizando L2 em `embed_texts`. Funcionalmente a
+> busca Cosine do Qdrant (Sessão 05) normaliza de novo — mas a propriedade agora
+> é explícita. Ver ADR 0002 e `app/embeddings/embedder.py`.
 
 **Experimento:** comparar uma pergunta com um texto semanticamente próximo e outro não relacionado.
 
@@ -398,9 +404,40 @@ Gere com `--chunk-size` 300, 500 e 800 (overlap fixo) e compare o nº de chunks 
 como as frases ficam cortadas. (Ver também o lembrete "corte duro vs. snap" no
 checklist da Sessão 03.)
 
+## Como executar — Sessão 04 (Embeddings)
+
+Transforma texto em **vetores** (384 dims) com **FastEmbed** (ONNX, CPU, local),
+expõe `cosine_similarity` e demonstra que uma pergunta fica mais próxima de um
+trecho relacionado do que de um irrelevante. Sem Qdrant ainda.
+Ver `docs/specs/004-embeddings/spec.md`, `plan.md` e ADR 0002.
+
+> **1ª execução baixa os pesos do modelo** (modelo público do HuggingFace,
+> centenas de MB) e guarda em cache — exige rede uma vez; depois roda offline.
+> Isso **não** envia conteúdo dos autos para fora.
+
+### Explorar similaridade pela CLI
+```bash
+uv run python -m app.embeddings.embedder "qual o valor da causa?" \
+  "atribui-se à causa o valor de R\$ 10.000,00" \
+  "a audiência foi remarcada para a próxima semana"
+```
+Imprime o modelo/dimensão e a similaridade de cosseno de cada texto com a
+pergunta, ordenada do mais ao menos similar.
+
+### Testes
+```bash
+uv run pytest -q tests/test_embedder.py            # tudo (baixa o cache na 1ª vez)
+uv run pytest -q -m "not model"                     # só os rápidos (offline, sem o modelo)
+```
+
+### Experimento da sessão — próximo vs. não relacionado
+Rode a CLI com uma pergunta real dos autos contra um trecho que a responde e
+outro irrelevante; compare os scores. Depois escreva a **mesma** pergunta de duas
+formas (paráfrase) e veja se ambas ficam próximas do mesmo trecho.
+
 ## Próximas sessões
 
 Cada sessão tem sua SPEC em `docs/specs/NNN-*/spec.md` (o *quê* + aceite) e um
 `plan.md` (o *como* + tarefas), ambos aprovados **antes** de qualquer
-implementação (SDD). A próxima é a **Sessão 04 — Embeddings** (texto → vetor,
-com modelo multilíngue local).
+implementação (SDD). A próxima é a **Sessão 05 — Indexação no Qdrant** (persistir
+os vetores de 384 dims numa coleção com distância Cosine).

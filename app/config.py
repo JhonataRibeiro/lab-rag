@@ -16,5 +16,10 @@ class Settings(BaseSettings):
     # "indisponível" (recusa rápida) de "lento" (timeout) no experimento.
     qdrant_timeout: float = 2.0
 
+    # Modelo de embeddings multilíngue local (FastEmbed/ONNX, CPU). 384 dims,
+    # vetores normalizados, sem prefixos de query/passagem. Ver ADR 0002.
+    # A dimensão fica "gravada em pedra" para a coleção do Qdrant (Sessão 05).
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
 
 settings = Settings()
