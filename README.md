@@ -6,9 +6,9 @@ judicial em PDF** em linguagem natural e receber respostas fundamentadas em trec
 e páginas dos autos. O foco é **entender cada componente** (extração, chunking,
 embeddings, busca vetorial, geração) sem esconder nada atrás de frameworks.
 
-- **Stack atual (em uso):** Python 3.12 · FastAPI · Qdrant (Docker) · PyMuPDF · pytest · uv
-- **Stack planejada:** FastEmbed (embeddings locais) · Ollama (LLM local)
-- **Estado:** em desenvolvimento — pipeline de ingestão parcial (extração + chunking). Busca e geração ainda não implementadas.
+- **Stack atual (em uso):** Python 3.12 · FastAPI · Qdrant (Docker) · PyMuPDF · FastEmbed · pytest · uv
+- **Stack planejada:** Ollama (LLM local)
+- **Estado:** em desenvolvimento — ingestão (extração + chunking) e geração de embeddings locais prontas. Indexação, busca e geração ainda não implementadas.
 
 > As respostas, quando existirem, representarão o **conteúdo do PDF importado** —
 > não a situação atual no tribunal. Este laboratório não substitui orientação jurídica.
@@ -49,24 +49,25 @@ flowchart LR
 
   classDef done fill:#d3f9d8,stroke:#2b8a3e,color:#000;
   classDef todo fill:#fff3bf,stroke:#e67700,color:#000;
-  class PDF,EX,CH done;
-  class EM,Q,QE,ASK,R,PR,LLM,ANS todo;
+  class PDF,EX,CH,EM,QE done;
+  class Q,ASK,R,PR,LLM,ANS todo;
 ```
 
-A infraestrutura do Qdrant já sobe via Docker e é checada pelo `/health`, mas
-**ainda não há indexação** (isso é a Sessão 05).
+A geração de embeddings locais já funciona (texto → vetor, tanto dos chunks
+quanto da pergunta). O Qdrant já sobe via Docker e é checado pelo `/health`, mas
+os vetores **ainda não são persistidos nem consultados** — isso é a Sessão 05.
 
 ## Estado atual
 
-Fonte de verdade: o código em `app/` e os testes em `tests/` (16 testes passando).
+Fonte de verdade: o código em `app/` e os testes em `tests/` (23 testes passando).
 
 | # | Sessão | Entregável | Estado |
 |---|---|---|---|
 | 01 | Fundação | `GET /health` + Qdrant via Docker | ✅ Implementado |
 | 02 | Leitura dos autos | Extração de PDF por página (`app/ingestion/pdf_reader.py`) | ✅ Implementado |
 | 03 | Chunking | Chunks com metadados e IDs estáveis (`app/ingestion/chunker.py`) | ✅ Implementado |
-| 04 | Embeddings | Texto → vetor (modelo multilíngue local) | ⬜ Próxima |
-| 05 | Indexação | Chunks persistidos no Qdrant | ⬜ Planejado |
+| 04 | Embeddings | Texto → vetor local (`app/embeddings/embedder.py`) | ✅ Implementado |
+| 05 | Indexação | Chunks persistidos no Qdrant | ⬜ Próxima |
 | 06 | Retrieval | Busca semântica (`POST /search`) | ⬜ Planejado |
 | 07 | Experimentos de busca | Comparar `top_k` e chunking | ⬜ Planejado |
 | 08 | Geração | Prompt + LLM local (Ollama) | ⬜ Planejado |
@@ -112,7 +113,8 @@ docker compose down     # para o Qdrant (mantém o volume); Ctrl+C encerra a API
 
 Rodam **sem Docker** (dependências externas são isoladas nos testes):
 ```bash
-uv run pytest           # 16 testes: health, extração de PDF e chunking
+uv run pytest                 # 23 testes: health, extração, chunking e embeddings
+uv run pytest -m "not model"  # pula os testes que baixam/rodam o modelo de embeddings
 ```
 
 ## Uso dos componentes já implementados
@@ -125,11 +127,19 @@ uv run python -m app.ingestion.pdf_reader data/private/processo.pdf
 
 # Sessão 03 — gerar chunks a partir do JSON acima -> data/private/<id>.chunks.json
 uv run python -m app.ingestion.chunker data/private/processo.json --chunk-size 500 --overlap 50
+
+# Sessão 04 — explorar similaridade: pergunta vs. trechos (texto → vetor, local)
+uv run python -m app.embeddings.embedder "qual o valor da causa?" \
+  "atribui-se à causa o valor de R$ ..." "audiência remarcada para ..."
 ```
 
 A extração classifica cada página em `text` / `needs_ocr` / `mixed` / `empty`; o
 chunking preserva a origem (`document_id`, `page_number`) e gera `chunk_id`
-determinístico. Detalhes e experimentos em cada SPEC e no `LEARNING.md`.
+determinístico; os embeddings (384 dims, normalizados) rodam localmente via
+FastEmbed. Detalhes e experimentos em cada SPEC e no `LEARNING.md`.
+
+> A 1ª execução do embedder baixa os pesos do modelo (público, ~centenas de MB) e
+> depois roda offline — nenhum conteúdo dos autos sai da máquina.
 
 ## O que estou aprendendo
 
