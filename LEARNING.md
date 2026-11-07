@@ -141,4 +141,39 @@ Atendidos (CA1–CA8). Validação por `pytest`: 9 testes do chunker — todos p
 
 ---
 
-<!-- Próxima: Sessão 04 — Embeddings (texto → vetor com modelo multilíngue local). -->
+## Sessão 04 — Embeddings
+
+### Conceito
+- **Embedding = texto → vetor** num espaço onde proximidade ≈ semelhança de
+  sentido. Usamos **FastEmbed** (ONNX em CPU, sem PyTorch) com o MiniLM
+  multilíngue (384 dims) do ADR 0002 — leve, local, sem prefixos de query/passagem.
+- **Cosseno** mede o ângulo entre dois vetores (ignora o módulo): 1.0 = mesmo
+  sentido, 0.0 = ortogonal. É a mesma noção da distância Cosine que o Qdrant usará.
+
+### O achado da sessão (o que a prática ensinou)
+- **A premissa do ADR estava errada:** eu assumi "vetores normalizados", mas o
+  teste `test_normalized` falhou — no FastEmbed este modelo faz mean-pooling
+  **sem** normalização L2 (normas observadas ~3.1, 3.6, 5.1). SDD funcionou: o
+  critério de aceite (CA3) pegou a suposição falsa antes de virar dívida.
+- **Decisão:** normalizar L2 explicitamente em `embed_texts`. Como a busca Cosine
+  do Qdrant normaliza de novo, a recuperação funcionaria mesmo sem isso — mas
+  normalizar deixa a propriedade explícita e os vetores comparáveis. ADR 0002 e
+  README registram a correção.
+
+### Processo (SDD)
+- Separar **teste puro** (`cosine_similarity`, offline) do **teste do modelo**
+  (marker `@pytest.mark.model`, baixa o cache) permite rodar `-m "not model"`
+  offline/rápido e isolar o que depende de rede.
+
+### Critérios de aceite
+Atendidos (CA1–CA8) por `pytest`: 7 testes do embedder (2 rápidos + 5 do modelo);
+suíte total: **23 testes, todos passam**.
+
+### Dúvidas / pontos em aberto
+- Determinismo é "dentro de tolerância" (ONNX/float): comparamos com `abs_tol=1e-6`.
+- A dimensão 384 fica "gravada em pedra" para a coleção do Qdrant (Sessão 05):
+  trocar de modelo depois exige reindexar.
+
+---
+
+<!-- Próxima: Sessão 05 — Indexação no Qdrant (coleção 384d, distância Cosine). -->
