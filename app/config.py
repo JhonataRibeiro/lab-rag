@@ -21,5 +21,8 @@ class Settings(BaseSettings):
     # A dimensão fica "gravada em pedra" para a coleção do Qdrant (Sessão 05).
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
+    # Coleção do Qdrant onde os chunks são indexados (Sessão 05).
+    qdrant_collection: str = "rag_chunks"
+
 
 settings = Settings()
